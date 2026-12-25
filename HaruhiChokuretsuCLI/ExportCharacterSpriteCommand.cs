@@ -67,7 +67,6 @@ public class ExportCharacterSpriteCommand : Command
         {
             GifFrameMetadata metadata = gifFrame.Frames.RootFrame.Metadata.GetGifMetadata();
             metadata.FrameDelay = 2;
-            metadata.DisposalMode = FrameDisposalMode.RestoreToBackground;
             gif.Frames.AddFrame(gifFrame.Frames.RootFrame);
         }
         gif.Frames.RemoveFrame(0);
