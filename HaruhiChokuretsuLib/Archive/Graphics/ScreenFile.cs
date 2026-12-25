@@ -143,13 +143,16 @@ public partial class GraphicsFile
         PnnQuantizer pnn = new();
         foreach (SKBitmap tile in tiles)
         {
+            SKColor[] pixels = new SKColor[tile.Width * tile.Height];
             for (int y = 0; y < tile.Height; y++)
             {
                 for (int x = 0; x < tile.Width; x++)
                 {
-                    tile.SetPixel(x, y, palette[pnn.DitherColorIndex([.. palette], (uint)tile.GetPixel(x, y), 0)]);
+                    pixels[y * tile.Width + x] =
+                        palette[pnn.DitherColorIndex([.. palette], (uint)tile.GetPixel(x, y), 0)];
                 }
             }
+            tile.Pixels = pixels;
         }
 
         List<SKBitmap> distinctTiles = [];

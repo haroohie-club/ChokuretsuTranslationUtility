@@ -290,17 +290,19 @@ public class LayoutEntry
 
         if (Tint != SKColors.White)
         {
+            SKColor[] pixels = new SKColor[tileWidth * tileHeight];
             for (int x = 0; x < tileWidth; x++)
             {
                 for (int y = 0; y < tileHeight; y++)
                 {
                     SKColor pixelColor = tile.GetPixel(x, y);
-                    tile.SetPixel(x, y, new((byte)(pixelColor.Red * Tint.Red / 255),
+                    pixels[y * tileWidth + x] = new((byte)(pixelColor.Red * Tint.Red / 255),
                         (byte)(pixelColor.Green * Tint.Green / 255),
                         (byte)(pixelColor.Blue * Tint.Blue / 255),
-                        (byte)(pixelColor.Alpha * Tint.Alpha / 255)));
+                        (byte)(pixelColor.Alpha * Tint.Alpha / 255));
                 }
             }
+            tile.Pixels = pixels;
         }
 
         return tile;

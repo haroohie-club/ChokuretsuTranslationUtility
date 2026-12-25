@@ -488,6 +488,7 @@ public partial class GraphicsFile : FileInArchive
             height = PixelData.Count / (width / (ImageTileForm == TileForm.GBA_4BPP ? 2 : 1));
         }
         SKBitmap bitmap = new(width, height);
+        SKColor[] pixels = new SKColor[width * height];
         int pixelIndex = 0;
         for (int row = 0; row < height / 8 && pixelIndex < PixelData.Count; row++)
         {
@@ -501,8 +502,8 @@ public partial class GraphicsFile : FileInArchive
                         {
                             for (int xypix = 0; xypix < 2 && pixelIndex < PixelData.Count; xypix++)
                             {
-                                bitmap.SetPixel(col * 8 + xpix * 2 + xypix, row * 8 + ypix,
-                                    Palette[(PixelData[pixelIndex] >> xypix * 4 & 0xF) + paletteOffset]);
+                                pixels[(row * 8 + ypix) * width + col * 8 + xpix * 2 + xypix] =
+                                    Palette[(PixelData[pixelIndex] >> xypix * 4 & 0xF) + paletteOffset];
                             }
                             pixelIndex++;
                         }
@@ -511,13 +512,13 @@ public partial class GraphicsFile : FileInArchive
                     {
                         for (int xpix = 0; xpix < 8 && pixelIndex < PixelData.Count; xpix++)
                         {
-                            bitmap.SetPixel(col * 8 + xpix, row * 8 + ypix,
-                                Palette[PixelData[pixelIndex++]]);
+                            pixels[(row * 8 + ypix) * width + col * 8 + xpix] = Palette[PixelData[pixelIndex++]];
                         }
                     }
                 }
             }
         }
+        bitmap.Pixels = pixels;
         if (transparentIndex >= 0)
         {
             Palette[transparentIndex] = originalColor;
@@ -544,23 +545,23 @@ public partial class GraphicsFile : FileInArchive
         int i = 0;
 
         SKBitmap bmp = new(width, height);
+        SKColor[] pixels = new SKColor[width * height];
         for (int y = 0; y < height && i < (PixelData?.Count ?? 0); y++)
         {
             for (int x = 0; x < width && i < PixelData!.Count; x++)
             {
-                SKColor color;
                 if (PixelData[i] == transparentIndex)
                 {
-                    color = SKColors.Transparent;
+                    pixels[y * width + x] = SKColors.Transparent;
                     i++;
                 }
                 else
                 {
-                    color = Palette[PixelData[i++]];
+                    pixels[y * width + x] = Palette[PixelData[i++]];
                 }
-                bmp.SetPixel(x, y, color);
             }
         }
+        bmp.Pixels = pixels;
 
         return bmp;
     }
