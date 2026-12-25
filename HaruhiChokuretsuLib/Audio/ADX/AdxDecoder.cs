@@ -135,6 +135,11 @@ public class AdxDecoder : IAdxDecoder
             }
         }
 
+        if (CurrentSample == Header.TotalSamples)
+        {
+            return null;
+        }
+
         if (CurrentSample == Samples.Count)
         {
             List<Sample> nextFrame = ReadFrame();
@@ -146,11 +151,6 @@ public class AdxDecoder : IAdxDecoder
             {
                 return null;
             }
-        }
-
-        if (CurrentSample == Header.TotalSamples)
-        {
-            return null;
         }
 
         return Samples[(int)CurrentSample++];
