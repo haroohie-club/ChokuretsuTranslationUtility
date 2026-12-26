@@ -735,7 +735,7 @@ public partial class EventFile : FileInArchive, ISourceFile
                     ScriptSections.Add(scriptSection);
                 }
             }
-            if (Name.StartsWith("CHS_") && ScriptSections.Count == 5)
+            if (Name.StartsWith("CHS_") && ScriptSections.Count >= 2 && string.IsNullOrEmpty(ScriptSections[1].Name))
             {
                 for (int i = 4; i > 1; i--)
                 {
