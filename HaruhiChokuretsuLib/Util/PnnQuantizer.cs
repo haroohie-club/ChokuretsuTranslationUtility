@@ -297,8 +297,12 @@ public class PnnQuantizer
         int k = 0;
         for (int i = 0; k < palette.Length; ++k)
         {
-            byte alpha = (_hasSemiTransparency || _transparentPixelIndex >= 0) ? Math.Clamp((byte)Math.Round(bins[i].ac), byte.MinValue, byte.MaxValue) : byte.MaxValue;
-            palette[k] = new(Math.Clamp((byte)bins[i].rc, byte.MinValue, byte.MaxValue), Math.Clamp((byte)bins[i].gc, byte.MinValue, byte.MaxValue), Math.Clamp((byte)bins[i].bc, byte.MinValue, byte.MaxValue), alpha);
+            byte alpha = (_hasSemiTransparency || _transparentPixelIndex >= 0)
+                ? Math.Clamp((byte)Math.Round(bins[i].ac), byte.MinValue, byte.MaxValue)
+                : byte.MaxValue;
+            palette[k] = new(Math.Clamp((byte)Math.Round(bins[i].rc), byte.MinValue, byte.MaxValue),
+                Math.Clamp((byte)Math.Round(bins[i].gc), byte.MinValue, byte.MaxValue),
+                Math.Clamp((byte)Math.Round(bins[i].bc), byte.MinValue, byte.MaxValue), alpha);
 
             if ((i = bins[i].fw) == 0)
                 break;
@@ -601,17 +605,16 @@ public class PnnQuantizer
         }
         else
         {
-            List<byte> pixelData = [];
-
-            for (int row = 0; row < source.Height / 8 && pixelData.Count < dest.PixelData.Count; row++)
+            int i = 0;
+            for (int row = 0; row < source.Height / 8 && i < dest.PixelData.Count; row++)
             {
-                for (int col = 0; col < source.Width / 8 && pixelData.Count < dest.PixelData.Count; col++)
+                for (int col = 0; col < source.Width / 8 && i < dest.PixelData.Count; col++)
                 {
-                    for (int ypix = 0; ypix < 8 && pixelData.Count < dest.PixelData.Count; ypix++)
+                    for (int ypix = 0; ypix < 8 && i < dest.PixelData.Count; ypix++)
                     {
                         if (dest.ImageTileForm == TileForm.GBA_4BPP)
                         {
-                            for (int xpix = 0; xpix < 4 && pixelData.Count < dest.PixelData.Count; xpix++)
+                            for (int xpix = 0; xpix < 4 && i < dest.PixelData.Count; xpix++)
                             {
                                 int color1 = qPixels[col * 8 + xpix * 2 + (row * 8 + ypix) * source.Width];
                                 int color2 = qPixels[col * 8 + xpix * 2 + (row * 8 + ypix) * source.Width + 1];
@@ -621,24 +624,23 @@ public class PnnQuantizer
                                     color2++;
                                 }
 
-                                pixelData.Add((byte)(color1 + (color2 << 4)));
+                                dest.PixelData[i++] = ((byte)(color1 + (color2 << 4)));
                             }
                         }
                         else
                         {
-                            for (int xpix = 0; xpix < 8 && pixelData.Count < dest.PixelData.Count; xpix++)
+                            for (int xpix = 0; xpix < 8 && i < dest.PixelData.Count; xpix++)
                             {
-                                pixelData.Add((byte)qPixels[col * 8 + xpix + (row * 8 + ypix) * source.Width]);
+                                dest.PixelData[i++] = ((byte)qPixels[col * 8 + xpix + (row * 8 + ypix) * source.Width]);
                                 if (firstTransparent)
                                 {
-                                    pixelData[^1]++;
+                                    dest.PixelData[^1]++;
                                 }
                             }
                         }
                     }
                 }
             }
-            dest.PixelData = pixelData;
         }
     }
 }
